@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./bagisto-backend  # Assuming you copy your Bagisto project into this folder
+      dockerfile: Dockerfile
+    container_name: bagisto-backend
+    ports:
+      - "8000:80"  # VM port 8000 -> container port 80
+    volumes:
+      - ./bagisto-backend:/var/www/html
+    depends_on:
+      - db
+    networks:
+      - app-network
+
+  frontend:
+    build:
+      context: ./vue-frontend  # Assuming you copy your Vue.js project into this folder
+      dockerfile: Dockerfile
+    container_name: vue-frontend
+    ports:
+      - "3000:80"  # VM port 3000 -> container port 80
+    networks:
+      - app-network
+
+  db:
+    image: mysql:8.0
+    container_name: bagisto-db
+    ports:
+      - "3306:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: your_root_password
+      MYSQL_DATABASE: bagisto
+      MYSQL_USER: bagisto_user
+      MYSQL_PASSWORD: bagisto_password
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  db-data:
+    driver: local
